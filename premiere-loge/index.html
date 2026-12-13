@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8" />
+<meta name="google" content="notranslate" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#d9cdfa" />
+<title>Première Loge — an interactive story</title>
+<meta name="description" content="Première Loge: an interactive story where your choices write her life. Play in your browser, no download." />
+<link rel="icon" type="image/png" href="./icon.png" />
+<style>
+  :root { --vio: #4b2f93; --txt: #2b2140; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #d9cdfa; color: var(--txt);
+    font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  /* Téléphone : le jeu prend tout l'écran, rien autour. */
+  .scene { position: fixed; inset: 0; }
+  .fond { display: none; }
+  .cote { display: none; }
+  .cadre { position: absolute; inset: 0; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; background: #d9cdfa; }
+
+  /* Ordinateur ou tablette : le jeu reste une colonne verticale, centrée, dans son décor. */
+  @media (min-width: 700px) and (min-height: 480px) {
+    .fond { display: block; position: absolute; inset: -40px; background: url('./play/fond/loge.webp') center / cover no-repeat; filter: blur(26px) saturate(1.05); transform: scale(1.06); }
+    .fond::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(58, 34, 110, .30), rgba(58, 34, 110, .52)); }
+    .scene { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+    /* Le jeu garde TOUJOURS sa taille de téléphone (400 × 867) ; on le met à l'échelle de la fenêtre (--k, posé par le script). */
+    .cadre { position: relative; inset: auto; grid-column: 2; --k: 1;
+      height: calc(867px * var(--k)); width: calc(400px * var(--k)); border-radius: calc(30px * var(--k)); overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .55), 0 30px 80px rgba(30, 12, 70, .45), 0 6px 18px rgba(30, 12, 70, .25); background: #d9cdfa; }
+    .cadre iframe { width: 400px; height: 867px; transform: scale(var(--k)); transform-origin: 0 0; }
+    .cote { display: flex; flex-direction: column; gap: 14px; position: relative; grid-column: 1; justify-self: end; margin-right: clamp(28px, 5vw, 84px); max-width: 300px; color: #fff; text-shadow: 0 2px 14px rgba(30, 12, 70, .45); }
+    .cote h1 { margin: 0; font-size: clamp(34px, 3.6vw, 54px); line-height: 1; font-weight: 800; letter-spacing: -.01em; }
+    .cote p { margin: 0; font-size: clamp(15px, 1.25vw, 19px); line-height: 1.4; font-weight: 600; opacity: .96; }
+    .cote .aide { margin-top: 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  }
+  @media (min-width: 700px) and (max-width: 1040px) { .cote { display: none; } }
+</style>
+</head>
+<body>
+  <div class="scene">
+    <div class="fond" aria-hidden="true"></div>
+    <div class="cote">
+      <h1>Première Loge</h1>
+      <p>She arrives in town with nothing. What she wears, who she loves and what she decides is up to you — and the story remembers.</p>
+      <p class="aide">Click to play · Sound on</p>
+    </div>
+    <div class="cadre">
+      <iframe src="./play/index.html" title="Première Loge" allow="autoplay; fullscreen"></iframe>
+    </div>
+  </div>
+  <script>
+    // Le clavier et la molette restent au jeu : on lui donne le focus dès qu'il est prêt.
+    const f = document.querySelector('iframe');
+    f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) {} });
+    const cadre = document.querySelector('.cadre');
+    const large = window.matchMedia('(min-width: 700px) and (min-height: 480px)');
+    function taille() {
+      const k = large.matches ? Math.min(1.12, (window.innerHeight - 44) / 867, (window.innerWidth - 40) / 400) : 1;
+      cadre.style.setProperty('--k', k.toFixed(4));
+    }
+    taille();
+    window.addEventListener('resize', taille);
+  </script>
+</body>
+</html>
